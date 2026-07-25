@@ -29,7 +29,6 @@ def streamAll():
                 break                
             with data_lock:
                 scan_buffer.append(points)
-                total_points = sum(len(s) for s in scan_buffer)
                 has_new_data = True
             time.sleep(0.1)
     except Exception as e:
