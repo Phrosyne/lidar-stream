@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import * as THREE from 'three';
 
 function Render({ url }) {
   useEffect(() => {
@@ -15,6 +16,12 @@ function Render({ url }) {
       ws.onerror = (error) => {
         console.error(`Error:: ${error}`);
       };
+
+      ws.onmessage = (event) => {
+        ws.binaryType = 'arraybuffer';
+        const data = event.data;
+        console.log(data);
+      }
     }
 
     connect();
@@ -22,7 +29,7 @@ function Render({ url }) {
     return () => {};
   }, [url]);
 
-  return <div>LiDAR Listener Active</div>;
+  return <div></div>;
 }
 
 export default function App() {
