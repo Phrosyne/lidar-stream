@@ -61,7 +61,10 @@ export default function App() {
       {/* 3D Canvas Context */}
       <Canvas camera={{ position: [0, 5, 10], fov: 60 }}>
         {/* Adds mouse rotation, zoom, and pan */}
-        <OrbitControls/>
+        <OrbitControls
+        minPolarAngle={Math.PI / 2}
+        maxPolarAngle={Math.PI}
+        />
 
         {/* Your high-performance streaming component */}
         <Render url="ws://localhost:8000/ws" />
