@@ -7,35 +7,51 @@ function Render({ url }) {
   const pointsRef = useRef();
 
   useEffect(() => {
-    let ws;
+    let ws, reconnect;
+    let mounted = true;
 
     function connect() {
-      console.log('connecting');
       ws = new WebSocket(url);
       ws.binaryType = 'arraybuffer';
-
-      ws.onopen = () => console.log('connected');
-      ws.onerror = (error) => console.error(`Error:: ${error}`);
+      ws.onopen = () => {
+        if (!mounted) {
+          return;
+        }
+        console.log('connected');
+      }
 
       ws.onmessage = (event) => {
         if (!pointsRef.current?.geometry) return;
-
+        
         const data = new Float32Array(event.data);
         const pointCount = data.length / 3;
         const geometry = pointsRef.current.geometry;
-
+        
         geometry.setAttribute('position', new THREE.BufferAttribute(data, 3));
-
+        
         geometry.setDrawRange(0, pointCount);
-
+        
         geometry.attributes.position.needsUpdate = true;
       };
+      ws.onerror = (error) => {
+        console.error("connection error");
+      }
+  
+      ws.onclose = () => {
+        if (!mounted) return;
+        console.log('retrying');
+        reconnect = setTimeout(connect, 5000);
+      }
     }
 
     connect();
 
+    
     return () => {
-      if (ws) ws.close();
+      mounted = false;
+      if (reconnect) {
+        clearTimeout(reconnect);
+      }
     };
   }, [url]);
 
@@ -62,8 +78,8 @@ export default function App() {
       <Canvas camera={{ position: [0, 5, 10], fov: 60 }}>
         {/* Adds mouse rotation, zoom, and pan */}
         <OrbitControls
-        minPolarAngle={Math.PI / 2}
-        maxPolarAngle={Math.PI}
+          minPolarAngle={Math.PI / 2}
+          maxPolarAngle={Math.PI}
         />
 
         {/* Your high-performance streaming component */}
